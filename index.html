@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر تجريبي</title>
+<!-- Font Awesome للأيقونات -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root{
+      --accent:#2e7d32;   /* أخضر رئيسي */
+      --accent-dark:#1b5e20;
+      --warning:#ffca28;  /* صفراء للتخفيض */
+      --muted:#666;
+      --card-bg:#ffffff;
+      --shadow: 0 6px 24px rgba(37,63,97,0.08);
+    }
+
+    body{
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg,#f3f6f8,#ffffff);
+      margin:0;
+      padding:28px;
+      -webkit-font-smoothing:antialiased;
+      direction: rtl;
+    }
+
+    .product-card{
+      max-width:900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 0;
+    }
+
+    /* قسم الصور / شعار */
+    .visuals{
+      padding: 20px;
+      background: linear-gradient(180deg,#fbfffb,#f0fff3);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+    }
+    .product-title{
+      font-size:24px;
+      font-weight:800;
+      color:var(--accent-dark);
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .product-sub{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .thumbs{
+      width:100%;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      align-items:center;
+    }
+    .thumb{
+      width:120px;
+      height:120px;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+      border:3px solid #fff;
+      background:#f4f6f4;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* شريط التخفيض */
+    .promo{
+      margin-top:8px;
+      background: linear-gradient(90deg,var(--warning), #ffd54f);
+      color: #7a3a00;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:800;
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      box-shadow: 0 4px 14px rgba(255,186,51,0.18);
+    }
+
+    /* قسم التفاصيل */
+    .details{
+      padding: 26px;
+    }
+    .badge{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      background:#f1f8f2;
+      color:var(--accent-dark);
+      padding:8px 12px;
+      border-radius:999px;
+      font-weight:700;
+      margin-bottom:12px;
+      width:fit-content;
+    }
+
+    .desc{
+      font-size:15px;
+      color:#444;
+      line-height:1.6;
+      margin-bottom:14px;
+    }
+
+    .kit-list{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .kit-item{
+      background:#fafafa;
+      border:1px solid #eef7ed;
+      padding:10px 12px;
+      border-radius:10px;
+      font-weight:700;
+      color:#333;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .benefits{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:18px;
+    }
+    .benefit{
+      background:#fff;
+      border-radius:8px;
+      padding:10px;
+      border:1px solid #f0f6f0;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-size:14px;
+      color:#264d24;
+    }
+    .benefit .icon{
+      width:36px;height:36px;border-radius:8px;background:rgba(46,125,50,0.08);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:16px;
+    }
+
+    /* الأسعار والزر */
+    .price-block{
+      margin-top:6px;
+      background:#fcfff7;
+      padding:14px;
+      border-radius:12px;
+      border:1px solid #eef7ed;
+    }
+    .price-row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      margin-bottom:8px;
+      font-weight:700;
+      color:#333;
+    }
+    .price-row .label { color:#666; font-weight:600; }
+    .price-row .value { font-weight:900; }
+
+    .product-price { color: var(--accent); }        /* السعر بالاخضر */
+    .old-price { text-decoration: line-through; color:#d32f2f; font-weight:700; }
+
+    .cta{
+      display:flex;
+      gap:12px;
+      margin-top:14px;
+      align-items:center;
+    }
+    .btn-primary{
+      background: linear-gradient(180deg,var(--accent),var(--accent-dark));
+      color:#fff;
+      padding:12px 18px;
+      border-radius:10px;
+      border:none;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 8px 20px rgba(27,94,32,0.18);
+    }
+    .btn-outline{
+      background:transparent;
+      border:1px solid #e6f2e6;
+      padding:10px 14px;
+      border-radius:10px;
+      color:var(--accent-dark);
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    /* Responsive */
+    @media (max-width:880px){
+      .product-card{ grid-template-columns: 1fr; }
+      .thumb{ width:96px;height:96px;}
+    }
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f0f2f5;
+  margin: 0;
+  padding: 0;
+  direction: rtl;
+}
+header {
+  background-color: #ffbb33;
+  text-align: center;
+  padding: 25px 20px;
+  font-size: 36px;
+  font-weight: bold;
+  color: #fff;
+  position: relative;
+}
+#logo {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  width: 90px;
+  height: 90px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background-color: #fff;
+}
+.product-frame {
+  max-width: 650px;
+  margin: 20px auto;
+  background-color: #fff;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.1);
+  text-align: center;
+}
+.slider {
+  position: relative;
+  max-width: 100%;
+  margin-bottom: 15px;
+}
+.slider img {
+  width: 100%;
+  border-radius: 15px;
+  display: none;
+}
+.slider img.active {
+  display: block;
+}
+.slider button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  border: none;
+  font-size: 20px;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.slider button.prev { left: 10px; }
+.slider button.next { right: 10px; }
+.product-name {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.product-desc { color: #555; margin: 5px 0 10px 0; }
+.old-price { text-decoration: line-through; color: #999; margin-left: 10px; }
+.price { font-size: 24px; font-weight: bold; color: #e60000; }
+.discount-msg { color: #ff6600; font-weight: bold; }
+.order-frame {
+  max-width: 650px;
+  margin: 20px auto 40px auto;
+  background-color: #fff;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.1);
+}
+.order-frame h2 { text-align: center; font-size: 28px; margin-bottom: 15px; }
+.order-frame label { display: block; margin-top: 12px; font-weight: bold; }
+.order-frame input, .order-frame select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 5px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+.delivery-method {
+  display: flex; gap: 15px; margin-top: 12px;
+}
+.delivery-method label {
+  flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #ffbb33;
+  text-align: center; cursor: pointer; font-weight: bold;
+  background-color: #fff8e1; transition: 0.3s;
+}
+.delivery-method input { display: none; }
+.delivery-method input:checked + label { background-color: #ffbb33; color: #fff; }
+.quantity-control {
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  margin-top: 15px;
+}
+.quantity-control button {
+  padding: 5px 10px; font-size: 16px;
+  background-color: #ffbb33; border: none; color: #fff;
+  border-radius: 6px; cursor: pointer;
+}
+.quantity-control input {
+  width: 60px; text-align: center; font-size: 16px;
+  border: 1px solid #ccc; border-radius: 6px; padding: 6px;
+}
+.price-section {
+  margin-top: 20px; text-align: right; font-size: 18px; font-weight: bold;
+}
+.order-frame button {
+  margin-top: 18px; width: 100%; padding: 14px;
+  font-size: 22px; background-color: #ffbb33;
+  color: #fff; border: none; border-radius: 12px; cursor: pointer;
+}
+.confirmation { display: none; text-align: center; margin-top: 12px; color: green; font-weight: bold; }
+.no-office { color: red; font-weight: bold; margin-top: 10px; display: none; }
+footer { text-align: center; padding: 22px; font-size: 16px; background-color: #ddd; }
+footer a { color: #0077ff; text-decoration: none; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <div id="logo"></div>
+ badre shope 🛒
+</header>
+
+<div class="product-frame">
+  <div class="slider">
+    <img src="images/product1.jpg" class="active" alt="صورة 1">
+    <img src="images/product2.jpg" alt="صورة 2">
+    <img src="images/product3.jpg" alt="صورة 3">
+    <button class="prev" onclick="changeSlide(-1)">◀</button>
+    <button class="next" onclick="changeSlide(1)">▶</button>
+  </div>
+  <div class="product-name">🌿 باقة إكليل الجبل 🌿</div>
+  <div class="product-desc">.استمتعي بعناية طبيعية متكاملة لشعرك مع باقة إكليل الجبل المميزة، التي تجمع بي
+.</div>
+  <div>
+ <p>
+  السعر القديم: <span style="color:red; text-decoration: line-through;">2800 دج</span><br>
+  السعر الجديد: <span style="color:green; font-weight:bold;">2000 دج</span>
+</p>
+<!-- لازم تكون ضايف المكتبة في <head> -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div style="background: #ffeb3b; color: #d32f2f; font-weight: bold; font-size: 20px; padding: 10px; border-radius: 10px; text-align: center; box-shadow: 0 0 10px rgba(0,0,0,0.2);">
+  <i class="fa-solid fa-fire"></i>
+  <i class="fa-solid fa-bolt"></i>
+  تخفيض لمدة سبعة أيام فقط
+  <i class="fa-solid fa-tag"></i>
+  <i class="fa-solid fa-clock"></i>
+</div>
+
+  </div>
+
+</div>
+ <div class="product-card" role="region" aria-label="باقة إكليل الجبل">
+    <!-- visuals -->
+    <div class="visuals">
+      <div class="product-title">
+        <span style="font-size:22px">🌿</span>
+        <span>باقة إكليل الجبل</span>
+      </div>
+      <div class="product-sub">طبيعي — زيت، شامبو، وقناع لتقوية الشعر</div>
+
+      <div class="thumbs" aria-hidden="true">
+        <div class="thumb"><img src="images/product-oil.jpg" alt="زيت إكليل الجبل"></div>
+        <div class="thumb"><img src="images/product-shampoo.jpg" alt="شامبو إكليل الجبل"></div>
+        <div class="thumb"><img src="images/product-mask.jpg" alt="قناع إكليل الجبل"></div>
+      </div>
+
+      <div class="promo" role="status" aria-live="polite">
+        <i class="fa-solid fa-fire"></i>
+        <i class="fa-solid fa-bolt"></i>
+        تخفيض لمدة <strong>7 أيام</strong> فقط — انتهز الفرصة!
+        <i class="fa-solid fa-tag"></i>
+        <i class="fa-solid fa-clock"></i>
+      </div>
+    </div>
+
+    <!-- details -->
+    <div class="details">
+      <div class="badge"><i class="fa-solid fa-leaf"></i> منتجات طبيعية</div>
+
+      <p class="desc">
+        باقة متكاملة من إكليل الجبل مخصصة لتقوية الشعر وتحسين صحّة فروة الرأس. تركيبة مركزة وآمنة تناسب الاستعمال الدوري.
+      </p>
+
+      <div class="kit-list" aria-hidden="true">
+        <div class="kit-item"><i class="fa-solid fa-oil-can"></i> زيت إكليل الجبل (تغذية)</div>
+        <div class="kit-item"><i class="fa-solid fa-shampoo"></i> شامبو معزّز (تنظيف وتنعيم)</div>
+        <div class="kit-item"><i class="fa-solid fa-mask-face"></i> قناع مغذٍّ (إصلاح وتقوية)</div>
+      </div>
+
+      <div class="benefits" role="list">
+        <div class="benefit" role="listitem"><div class="icon"><i class="fa-solid fa-seedling"></i></div>ينشط الدورة الدموية لفروة الرأس</div>
+        <div class="benefit" role="listitem"><div class="icon"><i class="fa-solid fa-hands-holding-child"></i></div>يقلّل تساقط الشعر ويقوّي البصيلات</div>
+        <div class="benefit" role="listitem"><div class="icon"><i class="fa-solid fa-shower"></i></div>ينظف ويمنح لمعاناً طبيعياً</div>
+        <div class="benefit" role="listitem"><div class="icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>يصلح التلف ويمنع التقصف</div>
+      </div>
+	  </div>
+	  </div>
+<div class="order-frame">
+  <h2>معلومات الطلب</h2>
+  <label>الاسم:</label>
+  <input type="text" id="customer-name" placeholder="ادخل اسمك">
+  <label>رقم الهاتف:</label>
+  <input type="text" id="customer-phone" placeholder="ادخل رقمك">
+  <label>الولاية:</label>
+  <select id="customer-state"></select>
+  <label>البلدية/العنوان:</label>
+  <input type="text" id="customer-address" placeholder="ادخل عنوان التوصيل">
+  
+  <div class="delivery-method">
+    <input type="radio" id="home" name="delivery" checked>
+    <label for="home">🏠 المنزل</label>
+    <input type="radio" id="office" name="delivery">
+    <label for="office">🏢 المكتب</label>
+  </div>
+
+  <div class="no-office" id="no-office-msg">لا يوجد مكتب، يمكنك الطلب مباشرة إلى المنزل</div>
+
+  <div class="quantity-control">
+    <button type="button" onclick="changeQuantity(-1)">-</button>
+    <input type="number" id="quantity" value="1" readonly>
+    <button type="button" onclick="changeQuantity(1)">+</button>
+  </div>
+
+  <div class="price-section">
+    <span id="delivery-price">سعر التوصيل: - دج</span><br>
+    <span id="product-price">سعر المنتج: - دج</span><br>
+    <span id="total-price">السعر الإجمالي: - دج</span>
+  </div>
+
+  <button onclick="submitOrder()">إرسال الطلب</button>
+  <div class="confirmation" id="confirmation-message">
+    تم أخذ طلبك بعين الاعتبار، سنتصل بك قريبًا.
+  </div>
+</div>
+
+<script>
+const baseProductPrice = 2000;
+let quantity = 1;
+let currentSlide = 0;
+
+const states = [
+ {name:"أدرار", office:600, home:1100},
+  {name:"الشلف", office:400, home:800},
+  {name:"الأغواط", office:500, home:900},
+  {name:"ام البواقي", office:400, home:700},
+  {name:"باتنة", office:400, home:450},
+  {name:"بجاية", office:400, home:700},
+  {name:"بسكرة", office:500, home:650},
+  {name:"بشار", office:600, home:1100},
+  {name:"البليدة", office:400, home:500},
+  {name:"البويرة", office:400, home:700},
+  {name:"تمنراست", office:800, home:1300},
+  {name:"تبسة", office:500, home:700},
+  {name:"تلمسان", office:400, home:800},
+  {name:"تيارت", office:400, home:800},
+  {name:"تيزي وزو", office:400, home:700},
+  {name:"الجزائر", office:350, home:500},
+  {name:"الجلفة", office:500, home:900},
+  {name:"جيجل", office:400, home:700},
+  {name:"سطيف", office:400, home:600},
+  {name:"سعيدة", office:400, home:800},
+  {name:"سكيكدة", office:400, home:700},
+  {name:"سيدي بلعباس", office:400, home:800},
+  {name:"عنابة", office:400, home:700},
+  {name:"قالمة", office:400, home:800},
+  {name:"قسنطينة", office:400, home:600},
+  {name:"المدية", office:400, home:700},
+  {name:"مستغانم", office:400, home:700},
+  {name:"المسيلة", office:400, home:650},
+  {name:"معسكر", office:400, home:700},
+  {name:"ورقلة", office:500, home:900},
+  {name:"وهران", office:400, home:700},
+  {name:"البيض", office:500, home:1000},
+  {name:"إليزي", office:600, home:1300},
+  {name:"برج بوعريريج", office:400, home:600},
+  {name:"بومرداس", office:400, home:700},
+  {name:"الطارف", office:400, home:800},
+  {name:"تندوف", office:600, home:1300},
+  {name:"تيسمسيلت", office:400, home:800},
+  {name:"الواد", office:500, home:800},
+  {name:"خنشلة", office:500, home:600},
+  {name:"سوق أهراس", office:500, home:700},
+  {name:"تيبازة", office:400, home:700},
+  {name:"ميلة", office:400, home:600},
+  {name:"عين الدفلى", office:400, home:700},
+  {name:"النعامة", office:500, home:1000},
+  {name:"عين تموشنت", office:400, home:700},
+  {name:"غرداية", office:500, home:900},
+  {name:"غليزان", office:400, home:700},
+  {name:"تيميمون", office:600, home:1300},
+  {name:"أولاد جلال", office:500, home:900},
+  {name:"بني عباس", office:0, home:1100},
+  {name:"ان صالح", office:600, home:1300},
+  {name:"تقرت", office:500, home:900},
+  {name:"المغير", office:0, home:900},
+  {name:"المنيعة", office:500, home:1000}
+];
+
+const stateSelect = document.getElementById("customer-state");
+states.forEach(s=>{
+  let option = document.createElement("option");
+  option.value = s.name;
+  option.textContent = s.name;
+  stateSelect.appendChild(option);
+});
+
+function changeQuantity(val){
+  if(quantity+val >= 1){
+    quantity += val;
+    document.getElementById("quantity").value = quantity;
+    updatePrices();
+  }
+}
+
+function updatePrices(){
+  const selectedState = states.find(s=>s.name===stateSelect.value);
+  const homeRadio = document.getElementById("home");
+  const officeRadio = document.getElementById("office");
+  const noOfficeMsg = document.getElementById("no-office-msg");
+
+  if(selectedState.office===0){
+    officeRadio.disabled = true;
+    homeRadio.checked = true;
+    noOfficeMsg.style.display = "block";
+  } else {
+    officeRadio.disabled = false;
+    noOfficeMsg.style.display = "none";
+  }
+
+  let deliveryPrice = homeRadio.checked ? selectedState.home : selectedState.office;
+  let productPrice = baseProductPrice * quantity;
+  let total = deliveryPrice + productPrice;
+
+  document.getElementById("delivery-price").textContent = "سعر التوصيل: "+deliveryPrice+" دج";
+  document.getElementById("product-price").textContent = "سعر المنتج: "+productPrice+" دج";
+  document.getElementById("total-price").textContent = "السعر الإجمالي: "+total+" دج";
+}
+
+document.getElementById("home").addEventListener("change", updatePrices);
+document.getElementById("office").addEventListener("change", updatePrices);
+stateSelect.addEventListener("change", updatePrices);
+
+function submitOrder(){
+  const name = document.getElementById("customer-name").value.trim();
+  const phone = document.getElementById("customer-phone").value.trim();
+  const address = document.getElementById("customer-address").value.trim();
+  if(!name || !phone || !address){
+    alert("الرجاء ملء جميع الحقول قبل إرسال الطلب.");
+    return;
+  }
+  document.getElementById("confirmation-message").style.display = "block";
+}
+<!-- إضافة هذا الجزء داخل <script> في نهاية الكود الحالي بعد دالة submitOrder() -->
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPobCDXUotRO8M5xkwJLCBFM8kRdb5xP0oSxGhhAw/exec";
+
+function submitOrder(){
+  const name = document.getElementById("customer-name").value.trim();
+  const phone = document.getElementById("customer-phone").value.trim();
+  const address = document.getElementById("customer-address").value.trim();
+  const state = document.getElementById("customer-state").value;
+  const delivery = document.getElementById("home").checked ? "المنزل" : "المكتب";
+  const quantityValue = document.getElementById("quantity").value;
+  const productPriceText = document.getElementById("product-price").textContent;
+  const deliveryPriceText = document.getElementById("delivery-price").textContent;
+  const totalPriceText = document.getElementById("total-price").textContent;
+
+  if(!name || !phone || !address){
+    alert("الرجاء ملء جميع الحقول قبل إرسال الطلب.");
+    return;
+  }
+
+  const data = {
+    "الاسم": name,
+    "رقم الهاتف": phone,
+    "الولاية": state,
+    "البلدية/العنوان": address,
+    "طريقة التوصيل": delivery,
+    "الكمية": quantityValue,
+    "سعر المنتج": productPriceText,
+    "سعر التوصيل": deliveryPriceText,
+    "السعر الإجمالي": totalPriceText
+  };
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(data),
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => {
+    if(response.ok){
+      document.getElementById("confirmation-message").style.display = "block";
+      // إعادة تعيين الحقول إذا أحببت
+      document.getElementById("customer-name").value = "";
+      document.getElementById("customer-phone").value = "";
+      document.getElementById("customer-address").value = "";
+    } else {
+      alert("حدث خطأ أثناء إرسال الطلب، حاول مرة أخرى.");
+    }
+  })
+  .catch(err => {
+    alert("فشل الاتصال، تحقق من الإنترنت أو رابط الـ Google Script.");
+    console.error(err);
+  });
+}
+
+
+// سلايدر صور
+function changeSlide(step){
+  const slides = document.querySelectorAll(".slider img");
+  slides[currentSlide].classList.remove("active");
+  currentSlide = (currentSlide + step + slides.length) % slides.length;
+  slides[currentSlide].classList.add("active");
+}
+
+// تحديث أولي
+updatePrices();
+</script>
+
+</body>
+</html>
